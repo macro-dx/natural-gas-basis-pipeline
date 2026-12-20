@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natural Gas Basis &amp; Pipeline Capacity | Fernando Nuno, CFA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Suite Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="../../index.html" class="brand-link">Fernando Nuno, CFA</a>
+        <span class="header-sep" aria-hidden="true">|</span>
+        <nav class="suite-nav" aria-label="Fundamental energy research suite">
+          <a href="../wholesale-power/index.html" class="suite-tab">Wholesale Power</a>
+          <a href="#" class="suite-tab active" aria-current="page">Natural Gas Basis</a>
+          <span class="suite-tab disabled" title="Coming next in Fundamental Research series">Utility Valuation</span>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a href="../../index.html#research" class="nav-link">&larr; Portfolio</a>
+        <a href="https://github.com/macro-dx/natural-gas-basis-pipeline" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+
+    <!-- 1. Editorial Masthead -->
+    <section class="masthead">
+      <div class="masthead-grid">
+        <div>
+          <h1 class="page-title">Natural Gas Basis &amp; Pipeline Capacity</h1>
+          <p class="page-lead">
+            Physical natural gas basis forward curves, firm transportation (FT) pipeline spread-option valuation, Gulf Coast LNG feedgas differentials, and seasonal storage economics.
+          </p>
+          <div class="note-switcher">
+            <div class="note-tabs" role="tablist" aria-label="Research overview notes">
+              <button type="button" role="tab" class="note-tab active" data-note="scope" aria-selected="true">What it models</button>
+              <button type="button" role="tab" class="note-tab" data-note="desk" aria-selected="false">Desk application</button>
+              <button type="button" role="tab" class="note-tab" data-note="limits" aria-selected="false">Key limitations</button>
+            </div>
+            <p id="note-body" class="note-body">
+              Constructs 12-month physical basis forward curves across 6 US natural gas hubs anchored to Henry Hub. Values firm pipeline transportation capacity as a strip of location-spread call options net of FERC demand charges and compressor fuel loss, alongside seasonal storage arbitrage.
+            </p>
+          </div>
+        </div>
+
+        <aside class="masthead-aside">
+          <dl class="spec-ledger">
+            <div class="spec-row">
+              <dt>Physical hubs</dt>
+              <dd class="mono">Waha &middot; HSC &middot; Katy &middot; Dom S &middot; SoCal &middot; AGT</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Capacity model</dt>
+              <dd class="mono">Intrinsic + Spread Option FT</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Benchmark anchor</dt>
+              <dd id="spec-fuel" class="mono">Henry Hub $3.29 (FRED)</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Curve horizon</dt>
+              <dd class="mono copper">12M Forward &middot; Winter/Summer</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. Corridor Selector + Flow Regime Toggle -->
+    <section class="hub-selector-section">
+      <div class="hub-header-bar">
+        <div class="hub-heading-wrap">
+          <h2 id="hub-title" class="hub-title">Waha Hub (Permian) <span class="mono copper hub-code">WAHA</span></h2>
+          <p id="hub-sub" class="hub-sub">Permian Basin &nbsp;&middot;&nbsp; Corridor: Waha &rarr; Houston Ship Channel &nbsp;&middot;&nbsp; FT Tariff $0.68/MMBtu &nbsp;&middot;&nbsp; Fuel 1.8%</p>
+        </div>
+
+        <div class="regime-toggle" role="radiogroup" aria-label="Flow regime">
+          <button type="button" class="regime-btn active" data-regime="baseline">Baseline Flow</button>
+          <button type="button" class="regime-btn" data-regime="constrained">Pipe Outage Stress</button>
+          <button type="button" class="regime-btn" data-regime="cold">Winter Freeze</button>
+        </div>
+      </div>
+
+      <div id="hub-strip" class="hub-strip" role="listbox" aria-label="Select physical natural gas hub"></div>
+    </section>
+
+    <!-- 3. Centerpiece: 12-Month Basis & Forward Curve + Pipeline FT Ledger -->
+    <section class="centerpiece-band">
+      <div class="centerpiece-chart-col">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">12-month forward hub price &amp; basis differential</h2>
+            <p class="panel-sub">Hover Jan-Dec to inspect regional delivered price ($/MMBtu), Henry Hub anchor, and monthly basis spread.</p>
+          </div>
+          <div class="chart-legend">
+            <span><i class="leg-solid"></i>Regional Hub</span>
+            <span><i class="leg-dashed"></i>Henry Hub</span>
+            <span><i class="leg-bar"></i>Basis Spread</span>
+          </div>
+        </div>
+
+        <div id="basis-chart" class="chart-box"></div>
+
+        <div id="basis-readout" class="readout-strip readout-forest mono">
+          Hover over Jan-Dec to inspect forward basis and pipeline dispatch economics.
+        </div>
+      </div>
+
+      <aside class="centerpiece-ledger-col">
+        <h2 class="ledger-heading">Corridor &amp; capacity ledger</h2>
+        <div class="ledger-list">
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">12M strip basis vs. HH</span>
+              <span id="d-hub-px" class="ledger-sub">Avg delivered hub price</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-basis" class="mono ledger-val-lg red">-$1.18</span>
+              <span id="d-win-sum" class="mono ledger-sub-val">Jan/Apr +$0.94</span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">Corridor spread (Sink - Src)</span>
+              <span id="d-tariff" class="ledger-sub">FT demand + fuel cost</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-spread" class="mono ledger-val">+$1.24</span>
+              <span id="d-util" class="mono ledger-sub-val">10/12 mos ITM</span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">FT capacity fair value</span>
+              <span id="d-extrinsic" class="ledger-sub">Intrinsic + option value</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-ftval" class="mono ledger-val green">$0.89</span>
+              <span class="mono ledger-sub-val">$/MMBtu-day value</span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">Net FT margin over tariff</span>
+              <span class="ledger-sub">10,000 MMBtu/d annual P&amp;L</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-netft" class="mono ledger-val copper">+$0.21</span>
+              <span id="d-pnl" class="mono ledger-sub-val">+$0.77M/yr</span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div>
+              <span class="ledger-label">Seasonal storage spread</span>
+              <span class="ledger-sub">Jan withdrawal vs. Apr inj.</span>
+            </div>
+            <div class="ledger-val-col">
+              <span id="d-stor" class="mono ledger-val">+$0.94</span>
+              <span id="d-stor-net" class="mono ledger-sub-val">Net +$0.59 after carry</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 4. Lower Band: Monthly FT Option Payoff + Capacity Decomposition & Storage Balance -->
+    <section class="lower-band">
+      <div class="lower-left-col">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Monthly firm transportation (FT) option payoff vs. tariff</h2>
+            <p class="panel-sub">Shows monthly corridor spread (bars) against fixed FERC demand + fuel breakeven hurdle (copper line).</p>
+          </div>
+        </div>
+        <div id="ft-chart" class="chart-box"></div>
+        <div id="ft-readout" class="readout-strip readout-copper mono">
+          Hover over Jan-Dec to inspect monthly pipeline utilization and net transport margin.
+        </div>
+      </div>
+
+      <div class="lower-right-col">
+        <div>
+          <h2 class="panel-title panel-title-ruled">Capacity valuation &amp; regional storage balance</h2>
+          <p class="panel-sub" style="margin-top: 8px;">Decomposes pipeline FT value into intrinsic spread, volatility optionality, and tariff cost.</p>
+
+          <div id="ft-bars" class="margin-bars"></div>
+
+          <div class="storage-grid">
+            <div class="storage-cell">
+              <span class="storage-k">Regional storage</span>
+              <span id="s-fill" class="mono storage-v">88%</span>
+            </div>
+            <div class="storage-cell">
+              <span class="storage-k">vs. 5-yr average</span>
+              <span id="s-diff" class="mono storage-v green">+48 Bcf</span>
+            </div>
+            <div class="storage-cell">
+              <span class="storage-k">Pipe utilization</span>
+              <span id="s-util" class="mono storage-v copper">97%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="desk-thesis" class="readout-strip readout-forest desk-note">
+          <strong class="strong">Desk thesis:</strong> Loading corridor fundamentals...
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Analytical Workbench Tabs -->
+    <section class="workbench-band">
+      <div class="workbench-tabs" role="tablist" aria-label="Analytical workbench">
+        <button type="button" role="tab" class="wb-tab active" data-wb="stress" aria-selected="true">Tariff, Basis &amp; Fuel Overrides</button>
+        <button type="button" role="tab" class="wb-tab" data-wb="compare" aria-selected="false">6-Hub Comparison</button>
+        <button type="button" role="tab" class="wb-tab" data-wb="corridors" aria-selected="false">Pipeline &amp; Storage Schedule</button>
+        <button type="button" role="tab" class="wb-tab" data-wb="brief" aria-selected="false">Executive Market Brief</button>
+      </div>
+
+      <!-- Tab 1: Overrides -->
+      <div id="wb-stress" class="wb-panel active">
+        <div class="stress-header">
+          <div>
+            <h3 class="wb-heading">Interactive Henry Hub, tariff &amp; basis volatility overrides</h3>
+            <p class="panel-sub">Adjust benchmark gas level, negotiated FERC demand rate, spread volatility, or compressor fuel loss to recompute FT capacity value live.</p>
+          </div>
+          <button type="button" id="reset-stress" class="btn-square-outline">Reset to baseline</button>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-field">
+            <div class="slider-top">
+              <label for="sl-hh">Henry Hub benchmark shock</label>
+              <span id="val-hh" class="mono strong">+$0.00/MMBtu</span>
+            </div>
+            <input type="range" id="sl-hh" min="-1.5" max="4.0" step="0.1" value="0" />
+            <span class="slider-hint">Shifts the 12-month Henry Hub anchor and proportional fuel retention cost</span>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-top">
+              <label for="sl-tariff">FT demand tariff override</label>
+              <span id="val-tariff" class="mono strong">Hub default</span>
+            </div>
+            <input type="range" id="sl-tariff" min="0.15" max="1.50" step="0.02" value="0.68" />
+            <span class="slider-hint">Test negotiated pipeline discount vs. FERC max recourse reservation rate</span>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-top">
+              <label for="sl-vol">Basis spread volatility multiplier</label>
+              <span id="val-vol" class="mono strong">1.00x</span>
+            </div>
+            <input type="range" id="sl-vol" min="0.60" max="2.00" step="0.05" value="1.00" />
+            <span class="slider-hint">Scales monthly location-spread option extrinsic value</span>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-top">
+              <label for="sl-fuel">Compressor fuel retention</label>
+              <span id="val-fuel" class="mono strong">1.8%</span>
+            </div>
+            <input type="range" id="sl-fuel" min="0.5" max="4.5" step="0.1" value="1.8" />
+            <span class="slider-hint">Percentage of source gas retained by pipeline compressors</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 6-Hub Comparison -->
+      <div id="wb-compare" class="wb-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Hub</th>
+                <th>Region</th>
+                <th class="num">Avg Price</th>
+                <th class="num">Avg Basis</th>
+                <th class="num">Corridor Spread</th>
+                <th class="num">FT Tariff</th>
+                <th class="num">FT Fair Value</th>
+                <th class="num">Net Margin</th>
+                <th class="num">10k/d P&amp;L</th>
+                <th class="num">Jan-Apr Spread</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Pipeline & Storage Schedule -->
+      <div id="wb-corridors" class="wb-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Corridor</th>
+                <th>Reference Pipeline</th>
+                <th class="num">FT Tariff</th>
+                <th class="num">Fuel %</th>
+                <th class="num">ITM Months</th>
+                <th class="num">Storage Fill</th>
+                <th class="num">vs. 5Y Avg</th>
+                <th class="num">Pipe Util</th>
+              </tr>
+            </thead>
+            <tbody id="corridors-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Gated Executive Market Brief -->
+      <div id="wb-brief" class="wb-panel">
+        <div class="brief-controls">
+          <div>
+            <h3 class="wb-heading">Generate desk market brief</h3>
+            <p class="panel-sub">Produces a concise institutional summary for the active hub, flow regime, and stress scenario. Access code required (2 briefs per visitor).</p>
+          </div>
+          <form id="brief-form" class="brief-form">
+            <input type="password" id="brief-code" class="input-square mono" placeholder="Access code" autocomplete="off" required />
+            <button type="submit" id="brief-submit" class="btn-square-solid">Generate brief</button>
+          </form>
+        </div>
+        <div id="brief-status-msg" class="panel-sub" style="margin-top: 10px;"></div>
+        <div id="brief-output" class="brief-output hidden"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span id="footer-source">Source: FRED Henry Hub Spot (DHHNGSP) &amp; Public Pipeline/Storage Benchmarks</span>
+      <span class="mono">Public benchmarks only &middot; No proprietary marks</span>
+    </footer>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
