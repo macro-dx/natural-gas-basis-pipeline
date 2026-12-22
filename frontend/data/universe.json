@@ -1,7 +1,7 @@
 {
   "henry_hub_usd": 3.29,
   "henry_hub_date": "2026-12-15",
-  "rf_rate": 0.0499,
+  "rf_rate": 0.0498,
   "data_source": "FRED Henry Hub Spot (DHHNGSP) & Public Pipeline/Storage Benchmarks",
   "hub_count": 6,
   "hubs": [
@@ -1612,8 +1612,8 @@
               "all_in_hurdle": 0.65,
               "intrinsic": 0.29,
               "extrinsic": 0.28,
-              "ft_option_value": 0.56,
-              "net_ft_margin": -0.02,
+              "ft_option_value": 0.57,
+              "net_ft_margin": -0.01,
               "is_itm": false
             },
             {
@@ -3051,7 +3051,7 @@
               "fuel_cost": 0.102,
               "all_in_hurdle": 0.92,
               "intrinsic": 0.26,
-              "extrinsic": 1.0,
+              "extrinsic": 1.01,
               "ft_option_value": 1.26,
               "net_ft_margin": 0.48,
               "is_itm": false
@@ -3501,8 +3501,8 @@
               "fuel_cost": 0.118,
               "all_in_hurdle": 1.09,
               "intrinsic": 0.0,
-              "extrinsic": 1.65,
-              "ft_option_value": 1.65,
+              "extrinsic": 1.66,
+              "ft_option_value": 1.66,
               "net_ft_margin": 0.73,
               "is_itm": false
             },
@@ -3657,8 +3657,8 @@
               "all_in_hurdle": 1.06,
               "intrinsic": 0.13,
               "extrinsic": 1.31,
-              "ft_option_value": 1.43,
-              "net_ft_margin": 0.51,
+              "ft_option_value": 1.44,
+              "net_ft_margin": 0.52,
               "is_itm": false
             },
             {
@@ -3726,5 +3726,5 @@
       }
     }
   ],
-  "generated_at_utc": "2026-12-21T20:44:07Z"
+  "generated_at_utc": "2026-12-22T18:40:17Z"
 }
